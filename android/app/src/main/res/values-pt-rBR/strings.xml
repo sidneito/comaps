@@ -186,6 +186,9 @@
     <string name="prefs_group_route">Navegação</string>
     <string name="pref_zoom_title">Botões de zoom</string>
     <string name="pref_zoom_summary">Mostrar na tela</string>
+    <!-- Settings interface: use hardware volume keys to zoom the map -->
+    <string name="pref_volume_zoom_title">Zoom pelos botões de volume</string>
+    <string name="pref_volume_zoom_summary">Usar os botões de volume para ampliar o mapa (desativado na navegação)</string>
     <string name="prefs_group_advanced">Avançadas</string>
     <string name="download_resources_custom_url_title">Servidor de Mapas Personalizado</string>
     <string name="download_resources_custom_url_message">Substitua o servidor padrão usado para baixar mapas. Deixe em branco para usar o servidor padrão do CoMaps.</string>
