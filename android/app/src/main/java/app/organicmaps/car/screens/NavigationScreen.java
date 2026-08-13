@@ -29,6 +29,7 @@ import app.organicmaps.car.util.RoutingUtils;
 import app.organicmaps.car.util.ThemeUtils;
 import app.organicmaps.car.util.UiHelpers;
 import app.organicmaps.routing.NavigationService;
+import app.organicmaps.routing.SpeedLimitAlert;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.location.LocationHelper;
 import app.organicmaps.sdk.location.LocationListener;
@@ -260,7 +261,8 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
 
   private void updateSpeedLimit(@NonNull final RoutingInfo info, @Nullable Location location)
   {
-    final boolean speedLimitExceeded = location != null && info.speedLimitMps < location.getSpeed();
+    final boolean speedLimitExceeded =
+        location != null && SpeedLimitAlert.isExceededMps(info.speedLimitMps, location.getSpeed());
     getSurfaceRenderer().setSpeedLimit(StringUtils.nativeFormatSpeed(info.speedLimitMps), speedLimitExceeded);
   }
 

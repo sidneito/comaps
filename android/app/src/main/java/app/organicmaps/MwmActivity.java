@@ -5,9 +5,13 @@ import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 import static android.Manifest.permission.POST_NOTIFICATIONS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static app.organicmaps.leftbutton.LeftButtonsHolder.BUTTON_ADD_PLACE_CODE;
+import static app.organicmaps.leftbutton.LeftButtonsHolder.BUTTON_BOOKMARKS_CODE;
+import static app.organicmaps.leftbutton.LeftButtonsHolder.BUTTON_DOWNLOAD_MAPS_CODE;
 import static app.organicmaps.leftbutton.LeftButtonsHolder.BUTTON_HELP_CODE;
 import static app.organicmaps.leftbutton.LeftButtonsHolder.BUTTON_RECORD_TRACK_CODE;
+import static app.organicmaps.leftbutton.LeftButtonsHolder.BUTTON_SEARCH_CODE;
 import static app.organicmaps.leftbutton.LeftButtonsHolder.BUTTON_SETTINGS_CODE;
+import static app.organicmaps.leftbutton.LeftButtonsHolder.BUTTON_SHARE_LOCATION_CODE;
 import static app.organicmaps.sdk.location.LocationState.FOLLOW;
 import static app.organicmaps.sdk.location.LocationState.FOLLOW_AND_ROTATE;
 import static app.organicmaps.sdk.location.LocationState.LOCATION_TAG;
@@ -154,6 +158,11 @@ public class MwmActivity extends BaseMwmFragmentActivity
   public static final String EXTRA_TRACK_ID = "track_id";
   public static final String EXTRA_UPDATE_THEME = "update_theme";
   private static final String EXTRA_CONSUMED = "mwm.extra.intent.processed";
+
+  public static final String ACTION_SEARCH = "app.organicmaps.action.SEARCH";
+  public static final String ACTION_BOOKMARKS = "app.organicmaps.action.BOOKMARKS";
+  public static final String ACTION_RECORD_TRACK = "app.organicmaps.action.RECORD_TRACK";
+  public static final String ACTION_DOWNLOAD_MAPS = "app.organicmaps.action.DOWNLOAD_MAPS";
   private boolean mPreciseLocationDialogShown = false;
 
   private static final String[] DOCKED_FRAGMENTS = {SearchFragment.class.getName(), DownloaderFragment.class.getName(),
@@ -323,6 +332,28 @@ public class MwmActivity extends BaseMwmFragmentActivity
     else if (categoryId != -1)
     {
       BookmarkManager.INSTANCE.showBookmarkCategoryOnMap(categoryId);
+      return;
+    }
+
+    final String action = intent.getAction();
+    if (ACTION_SEARCH.equals(action))
+    {
+      showSearch("");
+      return;
+    }
+    if (ACTION_BOOKMARKS.equals(action))
+    {
+      showBookmarks();
+      return;
+    }
+    if (ACTION_RECORD_TRACK.equals(action))
+    {
+      onTrackRecordingOptionSelected();
+      return;
+    }
+    if (ACTION_DOWNLOAD_MAPS.equals(action))
+    {
+      showDownloader(false);
       return;
     }
 
@@ -754,82 +785,15 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private void prepareNavigationButtons()
   {
     buttonsHolder = LeftButtonsHolder.getInstance(this);
-    buttonsHolder.registerButton(new LeftButton() {
-      @Override
-      public String getCode()
-      {
-        return BUTTON_HELP_CODE;
-      }
-
-      @Override
-      public String getPrefsName()
-      {
-        return getString(R.string.about_help);
-      }
-
-      @Override
-      public void drawIcon(FloatingActionButton imageView)
-      {
-        imageView.setImageResource(R.drawable.ic_logo_monochrome);
-      }
-
-      @Override
-      public void onClick(FloatingActionButton left)
-      {
-        Intent intent = new Intent(MwmActivity.this, HelpActivity.class);
-        MwmActivity.this.startActivity(intent);
-      }
-    });
-    buttonsHolder.registerButton(new LeftButton() {
-      @Override
-      public String getCode()
-      {
-        return BUTTON_ADD_PLACE_CODE;
-      }
-
-      @Override
-      public String getPrefsName()
-      {
-        return getString(R.string.placepage_add_place_button);
-      }
-
-      @Override
-      public void drawIcon(FloatingActionButton imageView)
-      {
-        imageView.setImageResource(R.drawable.ic_plus);
-      }
-
-      @Override
-      public void onClick(FloatingActionButton left)
-      {
-        onAddPlace();
-      }
-    });
-    buttonsHolder.registerButton(new LeftButton() {
-      @Override
-      public String getCode()
-      {
-        return BUTTON_SETTINGS_CODE;
-      }
-
-      @Override
-      public String getPrefsName()
-      {
-        return getString(R.string.settings);
-      }
-
-      @Override
-      public void drawIcon(FloatingActionButton imageView)
-      {
-        imageView.setImageResource(R.drawable.ic_settings);
-      }
-
-      @Override
-      public void onClick(FloatingActionButton left)
-      {
-        onOpenSettings();
-      }
-    });
+    registerLeftButton(BUTTON_HELP_CODE, R.string.about_help, R.drawable.ic_logo_monochrome, this::showHelp);
+    registerLeftButton(BUTTON_ADD_PLACE_CODE, R.string.placepage_add_place_button, R.drawable.ic_plus, this::onAddPlace);
+    registerLeftButton(BUTTON_SETTINGS_CODE, R.string.settings, R.drawable.ic_settings, this::onOpenSettings);
+    registerLeftButton(BUTTON_SEARCH_CODE, R.string.search, R.drawable.ic_search, () -> showSearch(""));
+    registerLeftButton(BUTTON_BOOKMARKS_CODE, R.string.bookmarks, R.drawable.ic_bookmarks, this::showBookmarks);
+    registerLeftButton(BUTTON_DOWNLOAD_MAPS_CODE, R.string.download_maps, R.drawable.ic_download,
+                       this::onDownloadMapsOptionSelected);
+    registerLeftButton(BUTTON_SHARE_LOCATION_CODE, R.string.share_my_location, R.drawable.ic_share,
+                       this::shareMyLocation);
 
     buttonsHolder.registerButton(new LeftToggleButton() {
       private boolean isRecording = TrackRecorder.nativeIsTrackRecordingEnabled();
@@ -869,6 +833,35 @@ public class MwmActivity extends BaseMwmFragmentActivity
       {
         onTrackRecordingOptionSelected();
         drawIcon(left);
+      }
+    });
+  }
+
+  private void registerLeftButton(@NonNull String code, int nameRes, int iconRes, @NonNull Runnable onClick)
+  {
+    buttonsHolder.registerButton(new LeftButton() {
+      @Override
+      public String getCode()
+      {
+        return code;
+      }
+
+      @Override
+      public String getPrefsName()
+      {
+        return getString(nameRes);
+      }
+
+      @Override
+      public void drawIcon(FloatingActionButton imageView)
+      {
+        imageView.setImageResource(iconRes);
+      }
+
+      @Override
+      public void onClick(FloatingActionButton left)
+      {
+        onClick.run();
       }
     });
   }
@@ -2366,8 +2359,30 @@ public class MwmActivity extends BaseMwmFragmentActivity
   }
 
   @Override
+  public boolean onKeyDown(int keyCode, KeyEvent event)
+  {
+    if (Config.useVolumeKeysToZoom() && !RoutingController.get().isNavigating())
+    {
+      if (keyCode == KeyEvent.KEYCODE_VOLUME_UP)
+      {
+        Map.zoomIn();
+        return true;
+      }
+      if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
+      {
+        Map.zoomOut();
+        return true;
+      }
+    }
+    return super.onKeyDown(keyCode, event);
+  }
+
+  @Override
   public boolean onKeyUp(int keyCode, KeyEvent event)
   {
+    if (Config.useVolumeKeysToZoom() && !RoutingController.get().isNavigating()
+        && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN))
+      return true;
     switch (keyCode)
     {
     case KeyEvent.KEYCODE_DPAD_DOWN: Map.zoomOut(); return true;
@@ -2396,6 +2411,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
     RoutingController.get().cancel();
     closeFloatingPanels();
     showDownloader(false);
+  }
+
+  public void onLayersOptionSelected()
+  {
+    closeFloatingPanels();
+    showBottomSheet(LAYERS_MENU_ID);
   }
 
   public void onDonateOptionSelected()
@@ -2523,8 +2544,11 @@ public class MwmActivity extends BaseMwmFragmentActivity
         items.add(new MenuBottomSheetItem(R.string.placepage_add_place_button, R.drawable.ic_plus,
                                           this::onAddPlaceOptionSelected));
 
-      items.add(new MenuBottomSheetItem(R.string.download_maps, R.drawable.ic_download, getDownloadMapsCounter(),
-                                        this::onDownloadMapsOptionSelected));
+      items.add(new MenuBottomSheetItem(R.string.layers_title, R.drawable.ic_layers, this::onLayersOptionSelected));
+
+      if (!BUTTON_DOWNLOAD_MAPS_CODE.equals(activeLeftButton))
+        items.add(new MenuBottomSheetItem(R.string.download_maps, R.drawable.ic_download, getDownloadMapsCounter(),
+                                          this::onDownloadMapsOptionSelected));
 
       mDonatesUrl = Utils.getDonateUrl(getApplicationContext());
       if (!mDonatesUrl.isEmpty())
@@ -2537,8 +2561,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
         items.add(new MenuBottomSheetItem(R.string.start_track_recording, R.drawable.ic_track_recording_off, -1,
                                           this::onTrackRecordingOptionSelected));
 
-      items.add(new MenuBottomSheetItem(R.string.share_my_location, R.drawable.ic_share,
-                                        this::onShareLocationOptionSelected));
+      if (!BUTTON_SHARE_LOCATION_CODE.equals(activeLeftButton))
+        items.add(new MenuBottomSheetItem(R.string.share_my_location, R.drawable.ic_share,
+                                          this::onShareLocationOptionSelected));
 
       if (!BUTTON_HELP_CODE.equals(activeLeftButton))
         items.add(new MenuBottomSheetItem(R.string.about_help, R.drawable.ic_logo_monochrome, this::showHelp));

@@ -42,6 +42,7 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
 
     initMapStylePrefsCallbacks();
     initZoomPrefsCallbacks();
+    initVolumeZoomPrefsCallbacks();
     initLeftButtonPrefs();
   }
 
@@ -120,6 +121,16 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
     ((TwoStatePreference) pref).setChecked(Config.showZoomButtons());
     pref.setOnPreferenceChangeListener((preference, newValue) -> {
       Config.setShowZoomButtons((boolean) newValue);
+      return true;
+    });
+  }
+
+  private void initVolumeZoomPrefsCallbacks()
+  {
+    final Preference pref = getPreference(getString(R.string.pref_volume_zoom));
+    ((TwoStatePreference) pref).setChecked(Config.useVolumeKeysToZoom());
+    pref.setOnPreferenceChangeListener((preference, newValue) -> {
+      Config.setUseVolumeKeysToZoom((boolean) newValue);
       return true;
     });
   }
