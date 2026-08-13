@@ -218,6 +218,7 @@ public class NavigationController implements TrafficManager.TrafficCallback, Nav
   public void refresh(Context context)
   {
     mNavMenu.refreshTts();
+    mNavMenu.refreshSpeedAlarm();
     UiUtils.showIf(mSharedPreferences.getBoolean(getString(context, R.string.pref_speedlimit), true), mSpeedLimit);
 
     // Update intermediate stops in progress bar in navigation panel.
@@ -290,12 +291,11 @@ public class NavigationController implements TrafficManager.TrafficCallback, Nav
     if (location == null)
     {
       mSpeedLimit.setSpeedLimit(-1, false);
-      mCurrentSpeed.setCurrentSpeed(-1);
+      mCurrentSpeed.setCurrentSpeed(-1, false);
       return;
     }
-    final int fSpeedLimit = StringUtils.nativeFormatSpeed(info.speedLimitMps);
-    final boolean speedLimitExceeded = fSpeedLimit < StringUtils.nativeFormatSpeed(location.getSpeed());
-    mSpeedLimit.setSpeedLimit(fSpeedLimit, speedLimitExceeded);
-    mCurrentSpeed.setCurrentSpeed(location.getSpeed());
+    final boolean speedLimitExceeded = SpeedLimitAlert.isExceededMps(info.speedLimitMps, location.getSpeed());
+    mSpeedLimit.setSpeedLimit(StringUtils.nativeFormatSpeed(info.speedLimitMps), speedLimitExceeded);
+    mCurrentSpeed.setCurrentSpeed(location.getSpeed(), speedLimitExceeded);
   }
 }

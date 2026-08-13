@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut
+    android:enabled="true"
+    android:icon="@drawable/ic_shortcut_search"
+    android:shortcutId="search"
+    android:shortcutLongLabel="@string/search"
+    android:shortcutShortLabel="@string/search">
+    <intent
+      android:action="app.organicmaps.action.SEARCH"
+      android:targetClass="app.organicmaps.SplashActivity"
+      android:targetPackage="@string/app_id" />
+  </shortcut>
+  <shortcut
+    android:enabled="true"
+    android:icon="@drawable/ic_shortcut_bookmarks"
+    android:shortcutId="bookmarks"
+    android:shortcutLongLabel="@string/bookmarks_and_tracks"
+    android:shortcutShortLabel="@string/bookmarks">
+    <intent
+      android:action="app.organicmaps.action.BOOKMARKS"
+      android:targetClass="app.organicmaps.SplashActivity"
+      android:targetPackage="@string/app_id" />
+  </shortcut>
+  <shortcut
+    android:enabled="true"
+    android:icon="@drawable/ic_shortcut_record_track"
+    android:shortcutId="record_track"
+    android:shortcutLongLabel="@string/start_track_recording"
+    android:shortcutShortLabel="@string/start_track_recording">
+    <intent
+      android:action="app.organicmaps.action.RECORD_TRACK"
+      android:targetClass="app.organicmaps.SplashActivity"
+      android:targetPackage="@string/app_id" />
+  </shortcut>
+  <shortcut
+    android:enabled="true"
+    android:icon="@drawable/ic_shortcut_download"
+    android:shortcutId="download_maps"
+    android:shortcutLongLabel="@string/download_maps"
+    android:shortcutShortLabel="@string/download_maps">
+    <intent
+      android:action="app.organicmaps.action.DOWNLOAD_MAPS"
+      android:targetClass="app.organicmaps.SplashActivity"
+      android:targetPackage="@string/app_id" />
+  </shortcut>
+</shortcuts>

@@ -8,8 +8,11 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -85,6 +88,8 @@ public class MapButtonsController extends Fragment
   private final Observer<Integer> mTopButtonMarginObserver = this::updateTopButtonsMargin;
 
   private LeftButton mLeftButton;
+  private final Handler mZoomHoldHandler = new Handler(Looper.getMainLooper());
+  private Runnable mZoomHoldRunnable;
 
   @Nullable
   @Override
@@ -112,10 +117,8 @@ public class MapButtonsController extends Fragment
     initBottomButtons();
 
     final View zoomFrame = mFrame.findViewById(R.id.zoom_buttons_container);
-    mFrame.findViewById(R.id.nav_zoom_in)
-        .setOnClickListener((v) -> mMapButtonClickListener.onMapButtonClick(MapButtons.zoomIn));
-    mFrame.findViewById(R.id.nav_zoom_out)
-        .setOnClickListener((v) -> mMapButtonClickListener.onMapButtonClick(MapButtons.zoomOut));
+    setupZoomButton(mFrame.findViewById(R.id.nav_zoom_in), MapButtons.zoomIn);
+    setupZoomButton(mFrame.findViewById(R.id.nav_zoom_out), MapButtons.zoomOut);
     final View myPosition = mFrame.findViewById(R.id.my_position);
     mNavMyPosition =
         new MyPositionButton(myPosition, (v) -> mMapButtonClickListener.onMapButtonClick(MapButtons.myPosition));
@@ -170,7 +173,7 @@ public class MapButtonsController extends Fragment
     View searchButton = mFrame.findViewById(R.id.btn_search);
     if (searchButton != null)
     {
-      searchButton.setOnClickListener((v) -> mMapButtonClickListener.onMapButtonClick(MapButtons.bookmarks));
+      searchButton.setOnClickListener((v) -> mMapButtonClickListener.onMapButtonClick(MapButtons.search));
       mButtonsMap.put(MapButtons.search, searchButton);
     }
 
@@ -234,7 +237,7 @@ public class MapButtonsController extends Fragment
     case zoom: UiUtils.showIf(show && Config.showZoomButtons(), buttonView); break;
     case toggleMapLayer:
       if (mToggleMapLayerButton != null)
-        UiUtils.showIf(show && !isInNavigationMode(), mToggleMapLayerButton);
+        UiUtils.showIf(show && !RoutingController.get().isNavigating(), mToggleMapLayerButton);
       break;
     case myPosition:
       if (mNavMyPosition != null)
@@ -260,6 +263,43 @@ public class MapButtonsController extends Fragment
       colorAnimator.setRepeatCount(ObjectAnimator.INFINITE);
       colorAnimator.setRepeatMode(ObjectAnimator.REVERSE);
       colorAnimator.start();
+    }
+  }
+
+  private void setupZoomButton(@Nullable View button, MapButtons zoomButton)
+  {
+    if (button == null)
+      return;
+    button.setOnClickListener((v) -> mMapButtonClickListener.onMapButtonClick(zoomButton));
+    button.setOnLongClickListener((v) -> {
+      startZoomHold(zoomButton);
+      return true;
+    });
+    button.setOnTouchListener((v, event) -> {
+      final int action = event.getActionMasked();
+      if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)
+        stopZoomHold();
+      return false;
+    });
+  }
+
+  private void startZoomHold(MapButtons zoomButton)
+  {
+    stopZoomHold();
+    mZoomHoldRunnable = () -> {
+      mMapButtonClickListener.onMapButtonClick(zoomButton);
+      mZoomHoldHandler.postDelayed(mZoomHoldRunnable, 250);
+    };
+    mMapButtonClickListener.onMapButtonClick(zoomButton);
+    mZoomHoldHandler.postDelayed(mZoomHoldRunnable, 300);
+  }
+
+  private void stopZoomHold()
+  {
+    if (mZoomHoldRunnable != null)
+    {
+      mZoomHoldHandler.removeCallbacks(mZoomHoldRunnable);
+      mZoomHoldRunnable = null;
     }
   }
 
@@ -416,11 +456,6 @@ public class MapButtonsController extends Fragment
     mMapButtonsViewModel.setBottomButtonsHeight(getBottomButtonsHeight());
   }
 
-  private boolean isInNavigationMode()
-  {
-    return RoutingController.get().isPlanning() || RoutingController.get().isNavigating();
-  }
-
   public void updateNavMyPositionButton(int newMode)
   {
     if (mNavMyPosition != null)
@@ -478,6 +513,7 @@ public class MapButtonsController extends Fragment
     mMapButtonsViewModel.getButtonsHidden().removeObserver(mButtonHiddenObserver);
     mMapButtonsViewModel.getMyPositionMode().removeObserver(mMyPositionModeObserver);
     mMapButtonsViewModel.getSearchOption().removeObserver(mSearchOptionObserver);
+    stopZoomHold();
   }
 
   public void onSearchOptionChange(@Nullable SearchWheel.SearchOption searchOption)
