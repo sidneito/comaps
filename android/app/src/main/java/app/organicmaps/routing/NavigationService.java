@@ -19,6 +19,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresPermission;
@@ -52,6 +53,9 @@ public class NavigationService extends Service implements LocationListener
 
   private static final String CHANNEL_ID = "NAVIGATION";
   private static final int NOTIFICATION_ID = 12345678;
+  private static final long SPEED_ALARM_INTERVAL_MS = 3000;
+
+  private long mLastSpeedAlarmElapsedMs;
 
   @SuppressWarnings("NotNullFieldNotInitialized")
   @NonNull
@@ -300,6 +304,20 @@ public class NavigationService extends Service implements LocationListener
 
     if (routingInfo.shouldPlayWarningSignal())
       mPlayer.playback(R.raw.speed_cams_beep);
+    else if (SpeedLimitAlert.isAlarmEnabled(this)
+             && SpeedLimitAlert.isExceededMps(routingInfo.speedLimitMps, location.getSpeed()))
+    {
+      final long now = SystemClock.elapsedRealtime();
+      if (now - mLastSpeedAlarmElapsedMs >= SPEED_ALARM_INTERVAL_MS)
+      {
+        mLastSpeedAlarmElapsedMs = now;
+        mPlayer.playback(R.raw.speed_cams_beep);
+      }
+    }
+    else
+    {
+      mLastSpeedAlarmElapsedMs = 0;
+    }
 
     // Don't spend time on updating RemoteView if notifications are not allowed.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU

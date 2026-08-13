@@ -12,6 +12,7 @@ public class CurrentSpeedView extends BaseSignView
 {
   private double mSpeedMps = -1.0;
   private String mSpeedStr = "--";
+  private boolean mAlert = false;
 
   public CurrentSpeedView(Context ctx, @Nullable AttributeSet attrs)
   {
@@ -20,13 +21,15 @@ public class CurrentSpeedView extends BaseSignView
     setBorderWidthRatio(0.1f);
     setBorderInsetRatio(0.05f);
 
-    try (TypedArray a = ctx.getTheme().obtainStyledAttributes(
-             attrs, R.styleable.CurrentSpeedView /* reuse same attrs or define new */, 0, 0))
+    try (TypedArray a = ctx.getTheme().obtainStyledAttributes(attrs, R.styleable.CurrentSpeedView, 0, 0))
     {
       int bg = a.getColor(R.styleable.CurrentSpeedView_currentSpeedBackgroundColor, DefaultValues.BACKGROUND_COLOR);
       int bd = a.getColor(R.styleable.CurrentSpeedView_currentSpeedBorderColor, DefaultValues.BORDER_COLOR);
       int tc = a.getColor(R.styleable.CurrentSpeedView_currentSpeedTextColor, DefaultValues.TEXT_COLOR);
-      setColors(bg, bd, 0, tc, 0);
+      int alert = a.getColor(R.styleable.CurrentSpeedView_currentSpeedAlertColor, DefaultValues.ALERT_COLOR);
+      int textAlert =
+          a.getColor(R.styleable.CurrentSpeedView_currentSpeedTextAlertColor, DefaultValues.TEXT_ALERT_COLOR);
+      setColors(bg, bd, alert, tc, textAlert);
 
       if (isInEditMode())
       {
@@ -38,10 +41,17 @@ public class CurrentSpeedView extends BaseSignView
 
   public void setCurrentSpeed(double mps)
   {
+    setCurrentSpeed(mps, false);
+  }
+
+  public void setCurrentSpeed(double mps, boolean exceeded)
+  {
     mSpeedMps = mps;
+    mAlert = exceeded;
     if (mps < 0)
     {
       mSpeedStr = "--";
+      mAlert = false;
     }
     else
     {
@@ -63,7 +73,7 @@ public class CurrentSpeedView extends BaseSignView
   @Override
   protected boolean isAlert()
   {
-    return false;
+    return mAlert;
   }
 
   private interface DefaultValues
@@ -71,5 +81,7 @@ public class CurrentSpeedView extends BaseSignView
     int BACKGROUND_COLOR = 0xFFFFFFFF;
     int BORDER_COLOR = 0xFF000000;
     int TEXT_COLOR = 0xFF000000;
+    int ALERT_COLOR = 0xFFDE241B;
+    int TEXT_ALERT_COLOR = 0xFFFFFFFF;
   }
 }

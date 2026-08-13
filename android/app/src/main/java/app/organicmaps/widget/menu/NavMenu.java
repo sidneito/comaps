@@ -18,6 +18,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 import app.organicmaps.R;
+import app.organicmaps.routing.SpeedLimitAlert;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.routing.RoutingInfo;
 import app.organicmaps.sdk.routing.RoutingInfo.RoutingSessionState;
@@ -43,6 +44,7 @@ public class NavMenu
   private final View mHeaderFrame;
 
   private final ShapeableImageView mTts;
+  private final ShapeableImageView mSpeedAlarm;
   private final View mEtaViewContainer;
   private final MaterialTextView mEtaValue;
   private final MaterialTextView mEtaAmPm;
@@ -153,6 +155,8 @@ public class NavMenu
     mSettings.setOnClickListener(v -> onSettingsClicked());
     mTts = bottomFrame.findViewById(R.id.tts_volume);
     mTts.setOnClickListener(v -> onTtsClicked());
+    mSpeedAlarm = bottomFrame.findViewById(R.id.speed_alarm);
+    mSpeedAlarm.setOnClickListener(v -> onSpeedAlarmClicked());
     MaterialButton stop = bottomFrame.findViewById(R.id.stop);
     stop.setOnClickListener(v -> onStopClicked());
 
@@ -215,6 +219,7 @@ public class NavMenu
     // destination or to the next intermediate stop).
     mShowInfoToFinalDestination = mSharedPreferences.getBoolean(
       getString(mActivity, R.string.pref_nav_menu_final_destination), true);
+    refreshSpeedAlarm();
   }
 
   private void onStopClicked()
@@ -233,6 +238,16 @@ public class NavMenu
       Toast.makeText(mActivity, R.string.pref_tts_no_system_tts_short, Toast.LENGTH_SHORT).show();
     TtsPlayer.setEnabled(!TtsPlayer.isEnabled());
     refreshTts();
+  }
+
+  private void onSpeedAlarmClicked()
+  {
+    boolean enabled = !SpeedLimitAlert.isAlarmEnabled(mActivity);
+    SpeedLimitAlert.setAlarmEnabled(mActivity, enabled);
+    refreshSpeedAlarm();
+    Toast.makeText(mActivity, enabled ? R.string.speed_alarm_enabled : R.string.speed_alarm_disabled,
+                   Toast.LENGTH_SHORT)
+        .show();
   }
 
   private void toggleNavMenu()
@@ -289,6 +304,16 @@ public class NavMenu
     mTts.setImageResource(ttsEnabled ? R.drawable.ic_voice_on : R.drawable.ic_voice_off);
     mTts.setImageTintList(MaterialColors.getColorStateListOrNull(mActivity, ttsEnabled ? com.google.android.material.R.attr.colorSecondary : R.attr.iconTint));
     mTts.setContentDescription(mActivity.getResources().getString(ttsEnabled ? R.string.tts_toggle_disable : R.string.tts_toggle_enable));
+  }
+
+  public void refreshSpeedAlarm()
+  {
+    boolean alarmEnabled = SpeedLimitAlert.isAlarmEnabled(mActivity);
+    mSpeedAlarm.setImageResource(alarmEnabled ? R.drawable.ic_speed_alarm_on : R.drawable.ic_speed_alarm_off);
+    mSpeedAlarm.setImageTintList(MaterialColors.getColorStateListOrNull(
+        mActivity, alarmEnabled ? com.google.android.material.R.attr.colorSecondary : R.attr.iconTint));
+    mSpeedAlarm.setContentDescription(
+        mActivity.getString(alarmEnabled ? R.string.speed_alarm_toggle_disable : R.string.speed_alarm_toggle_enable));
   }
 
   private void updateTime(int timeInSeconds)

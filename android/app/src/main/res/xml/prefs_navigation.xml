@@ -46,6 +46,14 @@
     android:widgetLayout="@layout/preference_switch"
     app:icon="@drawable/ic_speed"
     app:singleLineTitle="true" />
+  <SwitchPreferenceCompat
+    android:defaultValue="true"
+    android:key="@string/pref_speed_alarm"
+    android:summary="@string/pref_speed_alarm_summary"
+    android:title="@string/pref_speed_alarm_title"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_speed_alarm_on"
+    app:singleLineTitle="false" />
   <Preference
     android:key="@string/pref_android_auto_support"
     android:persistent="false"

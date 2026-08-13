@@ -1021,6 +1021,12 @@
     <string name="location_privacy_info">Apps receive location data from your OS location service, which may share your location with Google and/or your device vendor. Use a privacy-preserving Android OS to avoid this.</string>
     <string name="location_privacy">Location Privacy</string>
     <string name="pref_speedlimit_title">Show speed limits</string>
+    <string name="pref_speed_alarm_title">Speed limit alarm</string>
+    <string name="pref_speed_alarm_summary">Play a sound when driving faster than the speed limit</string>
+    <string name="speed_alarm_toggle_enable">Enable speed alarm</string>
+    <string name="speed_alarm_toggle_disable">Disable speed alarm</string>
+    <string name="speed_alarm_enabled">Speed alarm on</string>
+    <string name="speed_alarm_disabled">Speed alarm off</string>
     <string name="rooms">%s rooms</string>
     <!-- NavMenu: Route state strings -->
     <string name="invalid_route">Invalid route</string>

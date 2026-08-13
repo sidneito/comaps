@@ -893,6 +893,12 @@
     <string name="location_privacy_info">Os aplicativos usam dados de localização do serviço de localização, que podem compartilhar sua localização com o Google e/ou com o fabricante do seu dispositivo. Use um sistema Android que preserve a sua privacidade para evitar isso.</string>
     <string name="location_privacy">Privacidade da localização</string>
     <string name="pref_speedlimit_title">Mostrar limites de velocidade</string>
+    <string name="pref_speed_alarm_title">Alarme de excesso de velocidade</string>
+    <string name="pref_speed_alarm_summary">Tocar um alarme ao ultrapassar o limite da via</string>
+    <string name="speed_alarm_toggle_enable">Ligar alarme de velocidade</string>
+    <string name="speed_alarm_toggle_disable">Desligar alarme de velocidade</string>
+    <string name="speed_alarm_enabled">Alarme de velocidade ligado</string>
+    <string name="speed_alarm_disabled">Alarme de velocidade desligado</string>
     <string name="rooms">%s salas</string>
     <string name="invalid_route">Rota inválida</string>
     <string name="building_route">Criando rota…</string>
